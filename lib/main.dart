@@ -12,7 +12,7 @@ class LayoutPracticeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF6750A4),
+      seedColor: const Color(0xFF079B9D),
       brightness: Brightness.light,
     );
 
@@ -22,16 +22,17 @@ class LayoutPracticeApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: colorScheme,
-        scaffoldBackgroundColor: const Color(0xFFF8F7FC),
+        scaffoldBackgroundColor: const Color(0xFFF7F8FA),
         appBarTheme: AppBarTheme(
-          backgroundColor: const Color(0xFFF8F7FC),
+          backgroundColor: const Color(0xFFF7F8FA),
           foregroundColor: colorScheme.onSurface,
           centerTitle: false,
           elevation: 0,
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+          fillColor:
+              colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
@@ -65,8 +66,9 @@ class LayoutPracticeApp extends StatelessWidget {
           color: colorScheme.surface,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: colorScheme.outlineVariant),
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45)),
           ),
         ),
       ),

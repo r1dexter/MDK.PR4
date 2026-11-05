@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/meditation_artwork.dart';
+
 class ComplexScreenTwo extends StatefulWidget {
   const ComplexScreenTwo({super.key});
 
@@ -7,223 +9,205 @@ class ComplexScreenTwo extends StatefulWidget {
   State<ComplexScreenTwo> createState() => _ComplexScreenTwoState();
 }
 
-class _ComplexScreenTwoState extends State<ComplexScreenTwo>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
-  int _navigationIndex = 0;
+class _ComplexScreenTwoState extends State<ComplexScreenTwo> {
+  static const _categories = [
+    'All',
+    'Bible in Year',
+    'Dailies',
+    'Minutes',
+    'Novel',
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(_onTabChanged);
-  }
+  static const _meditations = [
+    _Meditation(
+      'The Sleep Hour',
+      'Ashna Mukherjee',
+      '3 Sessions',
+      MeditationArt.sleep,
+    ),
+    _Meditation(
+      'Easy on the Mission',
+      'Peter Mach',
+      '5 minutes',
+      MeditationArt.moon,
+    ),
+    _Meditation(
+      'Relax with Me',
+      'Amanda James',
+      '7 Sessions',
+      MeditationArt.sun,
+    ),
+    _Meditation(
+      'Sun and Energy',
+      'Michael Hu',
+      '5 minutes',
+      MeditationArt.energy,
+    ),
+  ];
 
-  void _onTabChanged() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    _tabController
-      ..removeListener(_onTabChanged)
-      ..dispose();
-    super.dispose();
-  }
+  int _selectedCategory = 0;
 
   @override
   Widget build(BuildContext context) {
-    final tabContents = [
-      const _DetailContent(
-        title: 'О проекте',
-        description:
-            'Создать понятный и цельный интерфейс для мобильного приложения. '
-            'Соберите основные экраны, проверьте композицию и подготовьте '
-            'макет к презентации.',
-        icon: Icons.description_outlined,
-      ),
-      const _DetailContent(
-        title: 'Этапы работы',
-        description:
-            'Исследование задачи • Черновой прототип • Визуальный стиль • '
-            'Проверка и финальная презентация',
-        icon: Icons.checklist,
-      ),
-      const _DetailContent(
-        title: 'Участники',
-        description:
-            'Алина — дизайн\nМарк — прототипирование\nЕва — проверка макета',
-        icon: Icons.people_outline,
-      ),
-    ];
-
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            leading: const BackButton(color: Colors.white),
-            expandedHeight: 250,
-            pinned: true,
-            foregroundColor: Colors.white,
-            flexibleSpace: FlexibleSpaceBar(
-              title: const Text('Дизайн-проект'),
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF6750A4), Color(0xFF30234D)],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 30,
-                    top: 62,
-                    child: Icon(
-                      Icons.auto_awesome,
-                      size: 150,
-                      color: Colors.white.withValues(alpha: 0.18),
-                    ),
-                  ),
-                  const Positioned(
-                    left: 24,
-                    bottom: 78,
-                    child: Chip(
-                      avatar: Icon(Icons.circle, size: 12),
-                      label: Text('В процессе'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            bottom: TabBar(
-              controller: _tabController,
-              tabs: const [
-                Tab(text: 'Обзор'),
-                Tab(text: 'Этапы'),
-                Tab(text: 'Команда'),
-              ],
-            ),
+      backgroundColor: const Color(0xFFFEFEFE),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Meditate'),
+        actions: [
+          IconButton(
+            tooltip: 'Поиск',
+            onPressed: () {},
+            icon: const Icon(Icons.search_rounded),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 26),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Обновлено сегодня',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                      const Icon(Icons.more_horiz),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  tabContents[_tabController.index],
-                  const SizedBox(height: 20),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.calendar_month_outlined),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Срок проекта',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 4),
-                                const Text('Пятница, 16 мая'),
-                              ],
+                  SizedBox(
+                    height: 34,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _categories.length,
+                      itemBuilder: (context, index) {
+                        final selected = index == _selectedCategory;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 7),
+                          child: ChoiceChip(
+                            label: Text(_categories[index]),
+                            selected: selected,
+                            showCheckmark: false,
+                            labelStyle: TextStyle(
+                              color: selected
+                                  ? Colors.white
+                                  : const Color(0xFF687078),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
                             ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 3,
+                              vertical: 0,
+                            ),
+                            backgroundColor: const Color(0xFFF2F4F4),
+                            selectedColor: const Color(0xFF0BA4A1),
+                            side: BorderSide.none,
+                            onSelected: (_) {
+                              setState(() => _selectedCategory = index);
+                            },
                           ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Редактировать проект'),
+                  _FeaturedMeditation(
+                    onTap: () => _showMessage(context, 'A Song of Moon'),
+                  ),
+                  const SizedBox(height: 16),
+                  GridView.builder(
+                    itemCount: _meditations.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.94,
                     ),
+                    itemBuilder: (context, index) {
+                      final meditation = _meditations[index];
+                      return _MeditationCard(
+                        meditation: meditation,
+                        onTap: () => _showMessage(context, meditation.title),
+                      );
+                    },
                   ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _navigationIndex,
-        onTap: (index) => setState(() => _navigationIndex = index),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Главная',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.folder_outlined),
-            label: 'Проекты',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Профиль',
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
-class _DetailContent extends StatelessWidget {
-  const _DetailContent({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
+class _FeaturedMeditation extends StatelessWidget {
+  const _FeaturedMeditation({required this.onTap});
 
-  final String title;
-  final String description;
-  final IconData icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        AspectRatio(
+          aspectRatio: 1.8,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: const MeditationArtwork(art: MeditationArt.moonSong),
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        Text(
+          'A Song of Moon',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Start with the basics',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF777B82),
+              ),
+        ),
+        const SizedBox(height: 8),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 12),
+            const Icon(
+              Icons.favorite_border_rounded,
+              size: 14,
+              color: Color(0xFF777B82),
+            ),
+            const SizedBox(width: 4),
             Expanded(
               child: Text(
-                description,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(height: 1.5),
+                '9 Sessions',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFF777B82),
+                    ),
+              ),
+            ),
+            TextButton(
+              onPressed: onTap,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(40, 30),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(
+                'Start ›',
+                style: TextStyle(
+                  color: Color(0xFF74777E),
+                  fontSize: 11,
+                ),
               ),
             ),
           ],
@@ -231,4 +215,97 @@ class _DetailContent extends StatelessWidget {
       ],
     );
   }
+}
+
+class _MeditationCard extends StatelessWidget {
+  const _MeditationCard({
+    required this.meditation,
+    required this.onTap,
+  });
+
+  final _Meditation meditation;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: double.infinity,
+                child: MeditationArtwork(art: meditation.art),
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            meditation.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            meditation.artist,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: const Color(0xFF858A94),
+                  fontSize: 9,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const Icon(
+                Icons.favorite_border_rounded,
+                size: 12,
+                color: Color(0xFF777B82),
+              ),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(
+                  meditation.length,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: const Color(0xFF777B82),
+                        fontSize: 9,
+                      ),
+                ),
+              ),
+              const SizedBox(width: 3),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 15,
+                color: Color(0xFF777B82),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Meditation {
+  const _Meditation(
+    this.title,
+    this.artist,
+    this.length,
+    this.art,
+  );
+
+  final String title;
+  final String artist;
+  final String length;
+  final MeditationArt art;
 }
