@@ -6,17 +6,20 @@ class Note {
     required this.id,
     required this.content,
     required this.createdAt,
+    this.isImportant = false,
   });
 
   final int id;
   final String content;
   final DateTime createdAt;
+  final bool isImportant;
 
-  Note copyWith({String? content}) {
+  Note copyWith({String? content, bool? isImportant}) {
     return Note(
       id: id,
       content: content ?? this.content,
       createdAt: createdAt,
+      isImportant: isImportant ?? this.isImportant,
     );
   }
 }
@@ -50,6 +53,7 @@ class _NotesScreenState extends State<NotesScreen> {
           id: _nextId++,
           content: content,
           createdAt: DateTime.now(),
+          isImportant: false,
         ),
       );
     });
@@ -64,20 +68,7 @@ class _NotesScreenState extends State<NotesScreen> {
     setState(() => _notes.removeAt(index));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text('Заметка удалена'),
-          action: SnackBarAction(
-            label: 'Отменить',
-            onPressed: () {
-              if (!mounted) return;
-              setState(() {
-                _notes.insert(index.clamp(0, _notes.length), note);
-              });
-            },
-          ),
-        ),
-      );
+      ..showSnackBar(const SnackBar(content: Text('Заметка удалена')));
   }
 
   Future<void> _editNote(Note note) async {
@@ -92,6 +83,21 @@ class _NotesScreenState extends State<NotesScreen> {
     setState(() {
       _notes[index] = _notes[index].copyWith(content: updatedContent);
     });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Заметка обновлена')));
+  }
+
+  void _toggleImportant(Note note) {
+    final index = _notes.indexWhere((item) => item.id == note.id);
+    if (index == -1) return;
+
+    setState(() {
+      _notes[index] = _notes[index].copyWith(isImportant: true);
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Заметка отмечена важной')));
   }
 
   String _formatDate(DateTime date) {
@@ -149,56 +155,106 @@ class _NotesScreenState extends State<NotesScreen> {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Dismissible(
                               key: ValueKey(note.id),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
+                              direction: DismissDirection.horizontal,
+                              confirmDismiss: (direction) async {
+                                if (direction == DismissDirection.startToEnd) {
+                                  if (note.isImportant) {
+                                    setState(() {
+                                      final noteIndex = _notes.indexWhere(
+                                        (item) => item.id == note.id,
+                                      );
+                                      if (noteIndex != -1) {
+                                        _notes[noteIndex] = _notes[noteIndex]
+                                            .copyWith(isImportant: false);
+                                      }
+                                    });
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Обычный статус восстановлен',
+                                          ),
+                                        ),
+                                      );
+                                  }
+                                  return false;
+                                }
+                                return direction == DismissDirection.endToStart;
+                              },
+                              secondaryBackground: Container(
                                 alignment: Alignment.centerRight,
                                 padding: const EdgeInsets.only(right: 24),
                                 decoration: BoxDecoration(
                                   color: colorScheme.error,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Icon(
+                                child: const Icon(
                                   Icons.delete_outline_rounded,
-                                  color: colorScheme.onError,
+                                  color: Colors.white,
                                 ),
                               ),
                               onDismissed: (_) => _deleteNote(note),
                               child: Card(
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    8,
-                                    8,
-                                    8,
-                                  ),
-                                  title: Text(note.content),
-                                  subtitle: Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      _formatDate(note.createdAt),
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
+                                color: note.isImportant
+                                    ? colorScheme.primaryContainer
+                                    : null,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(24),
+                                  onTap: () {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Заметка выбрана'),
+                                        ),
+                                      );
+                                  },
+                                  onDoubleTap: () => _toggleImportant(note),
+                                  onLongPress: () => _editNote(note),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      8,
+                                      8,
+                                      8,
                                     ),
-                                  ),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        tooltip: 'Редактировать заметку',
-                                        onPressed: () => _editNote(note),
-                                        icon: const Icon(
-                                          Icons.edit_outlined,
-                                        ),
+                                    title: Text(note.content),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        _formatDate(note.createdAt),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                       ),
-                                      IconButton(
-                                        tooltip: 'Удалить заметку',
-                                        onPressed: () => _deleteNote(note),
-                                        icon: Icon(
-                                          Icons.delete_outline_rounded,
-                                          color: colorScheme.error,
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (note.isImportant)
+                                          const Padding(
+                                            padding: EdgeInsets.only(right: 4),
+                                            child: Text(
+                                              '⭐',
+                                              style: TextStyle(fontSize: 18),
+                                            ),
+                                          ),
+                                        IconButton(
+                                          tooltip: 'Редактировать заметку',
+                                          onPressed: () => _editNote(note),
+                                          icon: const Icon(Icons.edit_outlined),
                                         ),
-                                      ),
-                                    ],
+                                        IconButton(
+                                          tooltip: 'Удалить заметку',
+                                          onPressed: () => _deleteNote(note),
+                                          icon: Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: colorScheme.error,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -261,7 +317,7 @@ class _EditNoteDialogState extends State<_EditNoteDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: const Text('Сохранить изменения'),
+          child: const Text('Сохранить'),
         ),
       ],
     );
@@ -285,9 +341,9 @@ class _EmptyNotesState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Заметок пока нет',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(

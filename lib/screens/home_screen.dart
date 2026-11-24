@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'complex/complex_screen_one.dart';
 import 'complex/complex_screen_two.dart';
+import 'notes/notes_screen.dart';
 import 'simple/simple_screen_one.dart';
 import 'simple/simple_screen_two.dart';
 
@@ -28,39 +29,55 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: TabBarView(
+        body: Column(
           children: [
-            _ScreenList(
-              items: [
-                _ScreenItemData(
-                  title: 'medinow',
-                  subtitle: 'Meditate With Us!',
-                  icon: Icons.login_rounded,
-                  onTap: () => _open(context, const SimpleScreenOne()),
-                ),
-                _ScreenItemData(
-                  title: 'Mind Deep Relax',
-                  subtitle: 'Meditation session with Peter Mach',
-                  icon: Icons.spa_outlined,
-                  onTap: () => _open(context, const SimpleScreenTwo()),
-                ),
-              ],
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _ScreenList(
+                    items: [
+                      _ScreenItemData(
+                        title: 'medinow',
+                        subtitle: 'Meditate With Us!',
+                        icon: Icons.login_rounded,
+                        onTap: () => _open(context, const SimpleScreenOne()),
+                      ),
+                      _ScreenItemData(
+                        title: 'Mind Deep Relax',
+                        subtitle: 'Meditation session with Peter Mach',
+                        icon: Icons.spa_outlined,
+                        onTap: () => _open(context, const SimpleScreenTwo()),
+                      ),
+                    ],
+                  ),
+                  _ScreenList(
+                    items: [
+                      _ScreenItemData(
+                        title: 'My Weekly Tasks',
+                        subtitle: 'Projects and tasks by Dan Smith',
+                        icon: Icons.dashboard_outlined,
+                        onTap: () => _open(context, const ComplexScreenOne()),
+                      ),
+                      _ScreenItemData(
+                        title: 'Meditate',
+                        subtitle: 'Meditation library and daily sessions',
+                        icon: Icons.grid_view_rounded,
+                        onTap: () => _open(context, const ComplexScreenTwo()),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            _ScreenList(
-              items: [
-                _ScreenItemData(
-                  title: 'My Weekly Tasks',
-                  subtitle: 'Projects and tasks by Dan Smith',
-                  icon: Icons.dashboard_outlined,
-                  onTap: () => _open(context, const ComplexScreenOne()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: FilledButton.icon(
+                onPressed: () => _open(context, const NotesScreen()),
+                icon: const Icon(Icons.sticky_note_2_outlined),
+                label: const Text(
+                  'Практическая работа №2: Заметки',
                 ),
-                _ScreenItemData(
-                  title: 'Meditate',
-                  subtitle: 'Meditation library and daily sessions',
-                  icon: Icons.grid_view_rounded,
-                  onTap: () => _open(context, const ComplexScreenTwo()),
-                ),
-              ],
+              ),
             ),
           ],
         ),

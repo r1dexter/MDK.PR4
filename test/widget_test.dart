@@ -22,6 +22,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('home opens the separate notes assignment', (tester) async {
+    await tester.pumpWidget(const LayoutPracticeApp());
+
+    await tester.tap(find.text('Практическая работа №2: Заметки'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Заметки'), findsOneWidget);
+    expect(find.text('Введите текст заметки...'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('medinow sign-in choices respond to taps', (tester) async {
     await tester.pumpWidget(const LayoutPracticeApp());
 
