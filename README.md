@@ -1,17 +1,15 @@
-# layout_practice
+# МДК.ПР4 — практическая работа «Работа с сетью»
 
-A new Flutter project.
+Flutter-приложение на Material 3 для работы с API Ninjas: упражнения, цитаты
+и факты. Сетевые запросы выполняются через Dio, API-ключ добавляет
+`AuthInterceptor`, а зависимости регистрируются в `get_it`.
 
-## Getting Started
+## Запуск
 
-This project is a starting point for a Flutter application.
+1. Выполните `flutter pub get`.
+2. Запустите приложение командой `flutter run`.
+3. Нажмите на значок ключа в AppBar и вставьте свой API-ключ с
+   [api-ninjas.com](https://api-ninjas.com/).
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+В `lib/core/network/api_constants.dart` задан плейсхолдер `YOUR_API_KEY`.
+Без действующего ключа сервис может вернуть ошибку авторизации.

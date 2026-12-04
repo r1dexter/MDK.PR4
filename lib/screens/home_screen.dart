@@ -1,145 +1,110 @@
 import 'package:flutter/material.dart';
 
-import 'complex/complex_screen_one.dart';
-import 'complex/complex_screen_two.dart';
+import '../core/di/service_locator.dart';
+import '../data/repositories/ninjas_repository.dart';
+import 'exercises_screen.dart';
+import 'facts_screen.dart';
 import 'notes/notes_screen.dart';
-import 'simple/simple_screen_one.dart';
-import 'simple/simple_screen_two.dart';
+import 'quotes_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  void _open(BuildContext context, Widget screen) {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final NinjasRepository _repository = getIt<NinjasRepository>();
+  int _selectedIndex = 0;
+
+  Future<void> _showApiKeyDialog() async {
+    final controller = TextEditingController(
+      text: _repository.apiKey.isEmpty ? '' : _repository.apiKey,
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('API-ключ'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          obscureText: true,
+          decoration: const InputDecoration(
+            labelText: 'Ключ api-ninjas.com',
+            hintText: 'Вставьте свой API-ключ',
+            prefixIcon: Icon(Icons.key_rounded),
+          ),
+          onChanged: _repository.updateApiKey,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Готово'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+  }
+
+  void _openNotes() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
+      MaterialPageRoute<void>(builder: (_) => const NotesScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Практическая работа'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Легкие макеты'),
-              Tab(text: 'Сложные макеты'),
-            ],
+    const destinations = [
+      NavigationDestination(
+        icon: Icon(Icons.fitness_center_outlined),
+        selectedIcon: Icon(Icons.fitness_center_rounded),
+        label: 'Упражнения',
+      ),
+      NavigationDestination(
+        icon: Icon(Icons.format_quote_rounded),
+        label: 'Цитаты',
+      ),
+      NavigationDestination(
+        icon: Icon(Icons.auto_awesome_outlined),
+        selectedIcon: Icon(Icons.auto_awesome_rounded),
+        label: 'Факты',
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(destinations[_selectedIndex].label),
+        actions: [
+          IconButton(
+            tooltip: 'Открыть заметки',
+            onPressed: _openNotes,
+            icon: const Icon(Icons.sticky_note_2_outlined),
           ),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _ScreenList(
-                    items: [
-                      _ScreenItemData(
-                        title: 'medinow',
-                        subtitle: 'Meditate With Us!',
-                        icon: Icons.login_rounded,
-                        onTap: () => _open(context, const SimpleScreenOne()),
-                      ),
-                      _ScreenItemData(
-                        title: 'Mind Deep Relax',
-                        subtitle: 'Meditation session with Peter Mach',
-                        icon: Icons.spa_outlined,
-                        onTap: () => _open(context, const SimpleScreenTwo()),
-                      ),
-                    ],
-                  ),
-                  _ScreenList(
-                    items: [
-                      _ScreenItemData(
-                        title: 'My Weekly Tasks',
-                        subtitle: 'Projects and tasks by Dan Smith',
-                        icon: Icons.dashboard_outlined,
-                        onTap: () => _open(context, const ComplexScreenOne()),
-                      ),
-                      _ScreenItemData(
-                        title: 'Meditate',
-                        subtitle: 'Meditation library and daily sessions',
-                        icon: Icons.grid_view_rounded,
-                        onTap: () => _open(context, const ComplexScreenTwo()),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: FilledButton.icon(
-                onPressed: () => _open(context, const NotesScreen()),
-                icon: const Icon(Icons.sticky_note_2_outlined),
-                label: const Text(
-                  'Практическая работа №2: Заметки',
-                ),
-              ),
-            ),
-          ],
-        ),
+          IconButton(
+            tooltip: 'Настроить API-ключ',
+            onPressed: _showApiKeyDialog,
+            icon: const Icon(Icons.key_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: const [
+          ExercisesScreen(),
+          QuotesScreen(),
+          FactsScreen(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        destinations: destinations,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
       ),
     );
   }
-}
-
-class _ScreenList extends StatelessWidget {
-  const _ScreenList({required this.items});
-
-  final List<_ScreenItemData> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 12,
-              ),
-              leading: CircleAvatar(
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                foregroundColor: Theme.of(context).colorScheme.primary,
-                child: Icon(item.icon),
-              ),
-              title: Text(
-                item.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(item.subtitle),
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-              onTap: item.onTap,
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ScreenItemData {
-  const _ScreenItemData({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
 }

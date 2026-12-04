@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'core/di/service_locator.dart';
 import 'screens/home_screen.dart';
 
 void main() {
+  setupServiceLocator();
   runApp(const LayoutPracticeApp());
 }
 
@@ -17,7 +19,7 @@ class LayoutPracticeApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'Практика верстки',
+      title: 'МДК.ПР4',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

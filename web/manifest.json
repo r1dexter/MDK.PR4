@@ -1,11 +1,11 @@
 {
-    "name": "layout_practice",
-    "short_name": "layout_practice",
+    "name": "МДК.ПР4",
+    "short_name": "МДК.ПР4",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "МДК.ПР4 — практическая работа с сетью",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
